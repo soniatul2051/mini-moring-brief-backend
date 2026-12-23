@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+scripts/.venv/
+**/__pycache__/
+*.pyc
+
+# Build & test artifacts
+dist/
+coverage/
+.pytest_cache/
+*.tsbuildinfo
+
+# Environment & credentials
+.env
+.env.*
+!.env.example
+.env.backup
+.neon
+
+# Logs & OS
+*.log
+.DS_Store
