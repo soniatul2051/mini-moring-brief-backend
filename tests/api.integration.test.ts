@@ -93,6 +93,36 @@ describe('API integration tests', () => {
     await prisma.$disconnect();
   });
 
+  it('GET / returns API metadata, disables x-powered-by, and handles favicons with 204', async () => {
+    const rootRes = await request(app).get('/');
+    expect(rootRes.status).toBe(200);
+    expect(rootRes.headers['x-powered-by']).toBeUndefined();
+    expect(rootRes.body).toMatchObject({
+      name: 'Mini Morning Brief API',
+      status: 'running',
+      version: '1.0.0',
+    });
+    expect(rootRes.body.endpoints.map((e: { path: string }) => e.path)).toEqual([
+      '/health',
+      '/instruments',
+      '/watchlist',
+      '/watchlist',
+      '/watchlist/:symbol',
+      '/brief',
+      '/brief?date=YYYY-MM-DD',
+    ]);
+
+    const icoRes = await request(app).get('/favicon.ico');
+    expect(icoRes.status).toBe(204);
+
+    const pngRes = await request(app).get('/favicon.png');
+    expect(pngRes.status).toBe(204);
+
+    const unknownRes = await request(app).get('/does-not-exist');
+    expect(unknownRes.status).toBe(404);
+    expect(unknownRes.body.error.code).toBe('NOT_FOUND');
+  });
+
   it('GET /health returns ok', async () => {
     const res = await request(app).get('/health');
     expect(res.status).toBe(200);
