@@ -1,6 +1,8 @@
 import type { PrismaClient } from '@prisma/client';
 import cors from 'cors';
 import express, { type Express } from 'express';
+import { getConfig } from './config/env.js';
+import { createPrismaClient } from './database/prisma.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
 import { createBriefRouter } from './modules/brief/brief.routes.js';
 import { createInstrumentsRouter } from './modules/instruments/instruments.routes.js';
@@ -39,3 +41,12 @@ export function createApp({ prisma, corsOrigins = ['http://localhost:3000'] }: C
 
   return app;
 }
+
+const defaultConfig = getConfig();
+const defaultPrisma = createPrismaClient();
+const app = createApp({
+  prisma: defaultPrisma,
+  corsOrigins: defaultConfig.corsOrigins,
+});
+
+export default app;
